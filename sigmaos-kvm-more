@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# sigmaos-kvm-more — SigmaOS KVM extended VM management.
+#
+# Complements sigmaos-kvm with per-image operations: info, snapshots
+# (qemu-img internal snapshots), backing-file info, and VM dir stats.
+#
+# Usage:
+#   sigmaos-kvm-more list            List images with size/format
+#   sigmaos-kvm-more info <image>    qemu-img info for an image
+#   sigmaos-kvm-more snapshot <img> <name>   Create internal snapshot
+#   sigmaos-kvm-more snaps <img>     List internal snapshots
+#   sigmaos-kvm-more delsnap <img> <name>    Delete internal snapshot
+#   sigmaos-kvm-more stats           Disk usage of the VM dir
+set -euo pipefail
+
+IMG_DIR="${SIGMAOS_VM_DIR:-$HOME/VirtualMachines}"
+
+usage() { sed -n '2,15p' "$0"; }
+
+need_img() {
+    command -v qemu-img >/dev/null 2>&1 || { echo "[kvm-more] qemu-img not installed" >&2; exit 1; }
+}
+
+resolve() {
+    local p="$1"
+    [[ "$p" = /* ]] && { echo "$p"; return; }
+    echo "$IMG_DIR/$p"
+}
+
+cmd="${1:-list}"
+case "$cmd" in
+    -h|--help|help) usage; exit 0 ;;
+esac
+need_img
+
+case "$cmd" in
+    list)
+        [[ -d "$IMG_DIR" ]] || { echo "[kvm-more] no VM dir: $IMG_DIR"; exit 0; }
+        find "$IMG_DIR" -maxdepth 1 -type f \( -name "*.qcow2" -o -name "*.img" -o -name "*.raw" \) -printf "%f\t%s bytes\n" | sort
+        ;;
+    info)
+        img="$(resolve "${2:-}")"
+        [[ -f "$img" ]] || { echo "[kvm-more] not found: $img" >&2; exit 1; }
+        qemu-img info "$img"
+        ;;
+    snapshot)
+        img="$(resolve "${2:-}")"; name="${3:-}"
+        [[ -f "$img" && -n "$name" ]] || { echo "[kvm-more] usage: sigmaos-kvm-more snapshot <img> <name>" >&2; exit 2; }
+        qemu-img snapshot -c "$name" "$img"
+        ;;
+    snaps)
+        img="$(resolve "${2:-}")"
+        [[ -f "$img" ]] || { echo "[kvm-more] not found: $img" >&2; exit 1; }
+        qemu-img snapshot -l "$img"
+        ;;
+    delsnap)
+        img="$(resolve "${2:-}")"; name="${3:-}"
+        [[ -f "$img" && -n "$name" ]] || { echo "[kvm-more] usage: sigmaos-kvm-more delsnap <img> <name>" >&2; exit 2; }
+        qemu-img snapshot -d "$name" "$img"
+        ;;
+    stats)
+        [[ -d "$IMG_DIR" ]] || { echo "[kvm-more] no VM dir: $IMG_DIR" >&2; exit 1; }
+        du -sh "$IMG_DIR"/* 2>/dev/null | sort -h
+        ;;
+    *) echo "[kvm-more] unknown command: $cmd" >&2; usage >&2; exit 2 ;;
+esac
