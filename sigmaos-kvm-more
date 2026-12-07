@@ -24,6 +24,7 @@ need_img() {
 resolve() {
     local p="$1"
     [[ "$p" = /* ]] && { echo "$p"; return; }
+    case "/$p/" in */../*) echo "[kvm-more] path escapes VM dir: $p" >&2; return 1 ;; esac
     echo "$IMG_DIR/$p"
 }
 
@@ -39,22 +40,22 @@ case "$cmd" in
         find "$IMG_DIR" -maxdepth 1 -type f \( -name "*.qcow2" -o -name "*.img" -o -name "*.raw" \) -printf "%f\t%s bytes\n" | sort
         ;;
     info)
-        img="$(resolve "${2:-}")"
+        img="$(resolve "${2:-}")" || exit 1
         [[ -f "$img" ]] || { echo "[kvm-more] not found: $img" >&2; exit 1; }
         qemu-img info "$img"
         ;;
     snapshot)
-        img="$(resolve "${2:-}")"; name="${3:-}"
+        img="$(resolve "${2:-}")" || exit 1; name="${3:-}"
         [[ -f "$img" && -n "$name" ]] || { echo "[kvm-more] usage: sigmaos-kvm-more snapshot <img> <name>" >&2; exit 2; }
         qemu-img snapshot -c "$name" "$img"
         ;;
     snaps)
-        img="$(resolve "${2:-}")"
+        img="$(resolve "${2:-}")" || exit 1
         [[ -f "$img" ]] || { echo "[kvm-more] not found: $img" >&2; exit 1; }
         qemu-img snapshot -l "$img"
         ;;
     delsnap)
-        img="$(resolve "${2:-}")"; name="${3:-}"
+        img="$(resolve "${2:-}")" || exit 1; name="${3:-}"
         [[ -f "$img" && -n "$name" ]] || { echo "[kvm-more] usage: sigmaos-kvm-more delsnap <img> <name>" >&2; exit 2; }
         qemu-img snapshot -d "$name" "$img"
         ;;
