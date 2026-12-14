@@ -8,16 +8,16 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-kvm-more
 - **Description:** KVM extended VM management — info, internal snapshots, stats.
-- **Implementation:** Shell tool(s): sigmaos-kvm-more
-- **Language:** shell · **Maturity:** Stable
+- **Implementation:** Rust crate — 1 source file(s), ~23 LOC
+- **Language:** rust · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** test: add smoke tests (syntax, help output, unknown-command rejection) (2026-12-14)
+- **Last commit:** ci: run tests/smoke.sh smoke suite (2026-12-14)
 - **Working tree:** clean
 
 ## Connection status
 
 - **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-kvm-more.git
-- **Unpushed commits:** 3
+- **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
 - **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** kvm_more
