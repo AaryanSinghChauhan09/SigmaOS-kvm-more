@@ -1,6 +1,6 @@
 ---
 name: sigmaos-kvm-more-maintenance
-description: Maintain SigmaOS-kvm-more (sigmaos): KVM extended VM management — info, internal snapshots, stats.
+description: "Maintain SigmaOS-kvm-more (sigmaos): KVM extended VM management — info, internal snapshots, stats."
 ---
 
 # SigmaOS-kvm-more Maintenance & Parity Skill
