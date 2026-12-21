@@ -3,7 +3,7 @@ name = "sigmaos-kvm-more"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "KVM extended VM management â info, internal snapshots, stats."
+description = "KVM extended VM management — info, internal snapshots, stats."
 [[bin]]
 name = "sigmaos-kvm-more"
 path = "src/main.rs"
