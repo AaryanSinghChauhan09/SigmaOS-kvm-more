@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  kvm_more
+- Provides:  `kvm_more`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
